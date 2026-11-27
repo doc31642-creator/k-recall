@@ -115,12 +115,17 @@ function save() {
   localStorage.setItem("krecall_cards", JSON.stringify(cards));
 }
 
+
 function nextCard() {
   if (!cards.length) return;
-  const now = Date.now();
-  const available = cards.filter(c => !c.due || c.due <= now);
-  const pool = available.length ? available : cards;
-  current = pool.find(c => c.id !== (current && current.id)) || pool[0];
+
+  let index = cards.findIndex(
+    c => current && c.id === current.id
+  );
+
+  index = (index + 1) % cards.length;
+  current = cards[index];
+
   showCard();
 }
 
