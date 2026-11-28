@@ -5,76 +5,414 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>K-Recall</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
-  margin: 0; padding: 20px; min-height: 100vh;
-  background: #151923; color: #f1f3f8;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  background: #151923;
+  color: #f1f3f8;
   font-family: Arial, sans-serif;
 }
+
 main { max-width: 480px; margin: auto; }
-h1 { text-align: center; color: #a9c7ff; }
-.sub { text-align: center; color: #aab2c2; margin-bottom: 25px; }
-.card {
-  min-height: 230px; padding: 28px 18px;
-  background: #252e40; border: 1px solid #485978;
-  border-radius: 18px; display: flex;
-  flex-direction: column; justify-content: center;
-  align-items: center; text-align: center;
-  cursor: pointer; margin-bottom: 12px;
+
+h1 {
+  text-align: center;
+  color: #a9c7ff;
+  margin-bottom: 6px;
 }
-.word { font-size: 38px; font-weight: bold; margin-bottom: 12px; }
-.pron { color: #b8c8e8; font-size: 17px; }
-.meaning { font-size: 25px; font-weight: bold; margin-bottom: 14px; }
-.example { color: #c4cce0; line-height: 1.6; }
-.hint { color: #aab2c2; text-align: center; font-size: 13px; }
+
+.sub {
+  text-align: center;
+  color: #aab2c2;
+  margin-bottom: 25px;
+}
+
+h2 { font-size: 19px; margin-top: 0; }
+
 button {
-  border: 0; border-radius: 10px; padding: 13px 16px;
-  font-size: 16px; cursor: pointer; color: #101522;
-  background: #b6ceff; font-weight: bold;
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 15px;
+  cursor: pointer;
+  color: #101522;
+  background: #b6ceff;
+  font-weight: bold;
 }
-.buttons { display: flex; gap: 10px; margin: 12px 0; }
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.secondary {
+  background: #35435c;
+  color: #e7edfa;
+}
+
+.danger {
+  background: #6b3943;
+  color: #fff0f1;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.panel {
+  margin-top: 22px;
+  padding: 18px;
+  background: #202838;
+  border-radius: 14px;
+}
+
+.small {
+  color: #aab2c2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hint {
+  color: #aab2c2;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#status {
+  text-align: center;
+  color: #b8c8e8;
+  margin: 12px 0;
+  min-height: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  border-radius: 8px;
+  border: 1px solid #59657b;
+  background: #202838;
+  color: white;
+  font-size: 16px;
+}
+
+.top-button {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.deck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deck-item {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  background: #202838;
+  border: 1px solid #394861;
+  border-radius: 13px;
+  padding: 10px;
+}
+
+.deck-open {
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  color: #f1f3f8;
+  padding: 10px;
+  min-width: 0;
+}
+
+.deck-name {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+.deck-count {
+  display: block;
+  color: #aab2c2;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.deck-edit {
+  background: #35435c;
+  color: #e7edfa;
+  padding: 10px 12px;
+  align-self: center;
+}
+
+.card {
+  min-height: 230px;
+  padding: 28px 18px;
+  background: #252e40;
+  border: 1px solid #485978;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.word {
+  font-size: 38px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.pron {
+  color: #b8c8e8;
+  font-size: 17px;
+}
+
+.meaning {
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+
+.example {
+  color: #c4cce0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
 .buttons button { flex: 1; }
+
 .again { background: #f0c58e; }
 .remember { background: #9de0b5; }
-input {
-  width: 100%; padding: 12px; margin: 6px 0;
-  border-radius: 8px; border: 1px solid #59657b;
-  background: #202838; color: white; font-size: 16px;
+
+#counter {
+  margin: 12px 0;
 }
-.panel {
-  margin-top: 28px; padding: 18px;
-  background: #202838; border-radius: 14px;
+
+.empty {
+  padding: 35px 20px;
+  text-align: center;
+  background: #202838;
+  border-radius: 14px;
+  color: #b8c8e8;
+  line-height: 1.6;
 }
-.panel h2 { margin-top: 0; font-size: 19px; }
-.small { color: #aab2c2; font-size: 13px; }
-#status { text-align: center; color: #b8c8e8; margin: 12px 0; }
+
+.management-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+  padding-bottom: 100px;
+}
+
+.word-item {
+  background: #202838;
+  border: 1px solid #394861;
+  border-radius: 11px;
+  padding: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.word-item.selected {
+  border: 2px solid #a9c7ff;
+  background: #2d3b54;
+}
+
+.word-item-main { min-width: 0; }
+
+.word-item-korean {
+  font-size: 19px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.word-item-meaning {
+  color: #aab2c2;
+  font-size: 13px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.word-item-mark {
+  color: #a9c7ff;
+  font-size: 20px;
+  min-width: 24px;
+  text-align: center;
+}
+
+.selection-bar {
+  display: none;
+  position: sticky;
+  bottom: 8px;
+  margin-top: -85px;
+  padding: 12px;
+  background: #303d55;
+  border: 1px solid #60769c;
+  border-radius: 14px;
+  z-index: 5;
+  box-shadow: 0 4px 18px #0008;
+}
+
+.selection-bar.visible { display: block; }
+
+.selection-count {
+  text-align: center;
+  color: #e3ebfa;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.selection-actions button {
+  flex: 1;
+  min-width: 42%;
+  padding: 11px 8px;
+  font-size: 13px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000a;
+  z-index: 10;
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.visible { display: flex; }
+
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #202838;
+  border: 1px solid #596b88;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.modal-box button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.hidden { display: none !important; }
+
 </style>
 </head>
+
 <body>
 <main>
-  <h1>⚔ K-Recall</h1>
-  <div class="sub">Твоя коллекция корейских слов</div>
 
+<h1>⚔ K-Recall</h1>
+<div class="sub">Твоя коллекция корейских слов</div>
+
+<!-- ЭКРАН КОЛОД -->
+<section id="decksScreen" class="screen active">
+
+  <h2>Колоды</h2>
+
+  <div id="deckList" class="deck-list"></div>
+
+  <section class="panel">
+    <h2>＋ Новая колода</h2>
+    <input id="newDeckName" placeholder="Название колоды">
+    <button style="width:100%" onclick="createDeckFromInput()">
+      Создать колоду
+    </button>
+  </section>
+
+</section>
+
+
+<!-- ЭКРАН ТРЕНИРОВКИ -->
+<section id="trainerScreen" class="screen">
+
+  <button class="secondary top-button" onclick="showDecks()">
+    ← Все колоды
+  </button>
+
+  <div id="activeDeckName" class="hint"></div>
   <div id="counter" class="hint"></div>
-  <div class="card" id="card" onclick="flipCard()">
-    <div id="front">
-      <div class="word" id="word"></div>
-      <div class="pron" id="pron"></div>
-    </div>
-    <div id="back" hidden>
-      <div class="meaning" id="meaning"></div>
-      <div class="example" id="example"></div>
-    </div>
-  </div>
-  <div class="hint" id="hint">Нажми на карточку, чтобы увидеть ответ</div>
 
-  <div class="buttons" id="answerButtons" hidden>
-    <button class="again" onclick="rateCard(false)">Повторить</button>
-    <button class="remember" onclick="rateCard(true)">Помню</button>
+  <div id="cardArea">
+    <div class="card" id="card" onclick="flipCard()">
+
+      <div id="front">
+        <div class="word" id="word"></div>
+        <div class="pron" id="pron"></div>
+      </div>
+
+      <div id="back" hidden>
+        <div class="meaning" id="meaning"></div>
+        <div class="example" id="example"></div>
+      </div>
+
+    </div>
+
+    <div class="hint" id="hint">
+      Нажми на карточку, чтобы увидеть ответ
+    </div>
+
+    <div class="buttons" id="answerButtons" hidden>
+      <button class="again" onclick="rateCard(false)">Повторить</button>
+      <button class="remember" onclick="rateCard(true)">Помню</button>
+    </div>
+
+    <button style="width:100%; margin-top:10px" onclick="nextCard()">
+      Следующая карточка →
+    </button>
   </div>
-  <button style="width:100%" onclick="nextCard()">Следующая карточка →</button>
+
+  <div id="emptyDeck" class="empty hidden">
+    В этой колоде пока нет карточек.
+    <br><br>
+    Добавь слова через управление карточками.
+  </div>
+
   <div id="status"></div>
+
+  <button class="secondary top-button" onclick="showManagement()">
+    Управление карточками
+  </button>
 
   <section class="panel">
     <h2>＋ Добавить слово</h2>
@@ -82,97 +420,489 @@ input {
     <input id="newPron" placeholder="Произношение русскими буквами">
     <input id="newMeaning" placeholder="Перевод">
     <input id="newExample" placeholder="Пример и перевод (необязательно)">
-    <button style="width:100%" onclick="addCard()">Добавить в коллекцию</button>
+
+    <button style="width:100%" onclick="addCard()">
+      Добавить в коллекцию
+    </button>
+
+    <p class="small">
+      Новое слово попадёт в «Все карты» и в текущую тематическую колоду.
+    </p>
   </section>
 
-  <p class="small" style="text-align:center">
-    Карточки сохраняются в памяти этого браузера на телефоне.
+</section>
+
+
+<!-- ЭКРАН УПРАВЛЕНИЯ КАРТОЧКАМИ -->
+<section id="managementScreen" class="screen">
+
+  <button class="secondary top-button" onclick="returnToTrainer()">
+    ← Назад к тренировке
+  </button>
+
+  <h2>Управление карточками</h2>
+
+  <p class="small">
+    Удержи карточку, чтобы включить выбор.
+    Затем нажимай на другие карточки, чтобы отметить их.
   </p>
+
+  <div id="managementInfo" class="hint"></div>
+  <div id="managementList" class="management-list"></div>
+
+  <div id="selectionBar" class="selection-bar">
+    <div id="selectionCount" class="selection-count"></div>
+
+    <div class="selection-actions">
+      <button onclick="openDeckPicker()">Добавить в колоду</button>
+      <button onclick="createDeckFromSelection()">Создать колоду</button>
+      <button class="danger" id="removeFromDeckButton"
+              onclick="removeSelectedFromCurrentDeck()">
+        Убрать из этой колоды
+      </button>
+      <button class="secondary" onclick="cancelSelection()">Отмена</button>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ОКНО ВЫБОРА КОЛОДЫ -->
+<div id="deckPicker" class="modal">
+  <div class="modal-box">
+    <div class="modal-title">Добавить выбранные карточки в:</div>
+    <div id="deckPickerList"></div>
+    <button class="secondary" onclick="closeDeckPicker()">Отмена</button>
+  </div>
+</div>
+
+
+<p class="small" style="text-align:center; margin-top:25px">
+  Карточки и колоды сохраняются в памяти этого браузера на телефоне.
+</p>
+
 </main>
 
+
 <script>
+
+// --------------------------------------------------
+// 1. СТАРТОВЫЕ КАРТОЧКИ И ЗАГРУЗКА ДАННЫХ
+// --------------------------------------------------
+
 const starterCards = [
-  {id:1, word:"계속", pron:"кесок", meaning:"Продолжать, постоянно",
-   example:"계속 공부해요 — Продолжаю учиться."},
-  {id:2, word:"도착하다", pron:"точакхада", meaning:"Прибывать, достигать",
-   example:"집에 도착했어요 — Я прибыл домой."},
-  {id:3, word:"기억하다", pron:"киокхада", meaning:"Помнить, запоминать",
-   example:"그 말을 기억해요 — Я помню те слова."},
-  {id:4, word:"외우다", pron:"веуда", meaning:"Заучивать, учить наизусть",
-   example:"단어를 외워요 — Заучиваю слова."}
+  {
+    id: 1,
+    word: "계속",
+    pron: "кесок",
+    meaning: "Продолжать, постоянно",
+    example: "계속 공부해요 — Продолжаю учиться."
+  },
+  {
+    id: 2,
+    word: "도착하다",
+    pron: "точакхада",
+    meaning: "Прибывать, достигать",
+    example: "집에 도착했어요 — Я прибыл домой."
+  },
+  {
+    id: 3,
+    word: "기억하다",
+    pron: "киокхада",
+    meaning: "Помнить, запоминать",
+    example: "그 말을 기억해요 — Я помню те слова."
+  },
+  {
+    id: 4,
+    word: "외우다",
+    pron: "веуда",
+    meaning: "Заучивать, учить наизусть",
+    example: "단어를 외워요 — Заучиваю слова."
+  }
 ];
 
 let cards;
+
 try {
-  cards = JSON.parse(localStorage.getItem("krecall_cards")) || starterCards;
+  const savedCards = localStorage.getItem("krecall_cards");
+
+  cards = savedCards !== null
+    ? JSON.parse(savedCards)
+    : starterCards;
+
+  if (!Array.isArray(cards)) {
+    cards = starterCards;
+  }
+
 } catch(e) {
   cards = starterCards;
 }
-let current = null;
-let flipped = false;
 
-function save() {
-  localStorage.setItem("krecall_cards", JSON.stringify(cards));
+
+// --------------------------------------------------
+// 2. ЗАГРУЗКА И МИГРАЦИЯ КОЛОД
+// --------------------------------------------------
+
+let decks = [];
+
+try {
+  const savedDecks = localStorage.getItem("krecall_decks");
+
+  if (savedDecks !== null) {
+    const parsed = JSON.parse(savedDecks);
+
+    if (Array.isArray(parsed)) {
+      decks = parsed;
+    }
+  }
+
+} catch(e) {
+  decks = [];
 }
 
 
-function nextCard() {
-  if (!cards.length) return;
+// Постоянная общая колода.
+let allDeck = decks.find(d => d.id === "all");
 
-  let index = cards.findIndex(
-    c => current && c.id === current.id
+if (!allDeck) {
+  allDeck = {
+    id: "all",
+    name: "Все карты",
+    cardIds: []
+  };
+
+  decks.unshift(allDeck);
+}
+
+
+// Проверяем структуру колод.
+decks = decks.filter(d => d && d.id && Array.isArray(d.cardIds));
+
+allDeck = decks.find(d => d.id === "all");
+
+if (!allDeck) {
+  allDeck = {
+    id: "all",
+    name: "Все карты",
+    cardIds: []
+  };
+
+  decks.unshift(allDeck);
+}
+
+allDeck.name = "Все карты";
+
+
+// Все существующие карточки добавляются в общую колоду.
+// Это сохраняет старые слова, включая те, что были
+// добавлены пользователем и хранятся только в браузере.
+cards.forEach(card => {
+  if (card.id === undefined || card.id === null) {
+    card.id = Date.now() + Math.floor(Math.random() * 10000);
+  }
+
+  if (!allDeck.cardIds.some(id => String(id) === String(card.id))) {
+    allDeck.cardIds.push(card.id);
+  }
+});
+
+
+// Удаляем из ссылок колод только ID несуществующих карточек.
+// Сами карточки при этом не удаляются.
+decks.forEach(deck => {
+  deck.cardIds = deck.cardIds.filter(id =>
+    cards.some(card => String(card.id) === String(id))
+  );
+});
+
+
+function save() {
+  localStorage.setItem("krecall_cards", JSON.stringify(cards));
+  localStorage.setItem("krecall_decks", JSON.stringify(decks));
+}
+
+save();
+
+
+// --------------------------------------------------
+// 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+// --------------------------------------------------
+
+let current = null;
+let flipped = false;
+let activeDeckId = "all";
+let selectedCards = new Set();
+let selectionMode = false;
+let longPressTimer = null;
+let longPressTriggered = false;
+
+
+function getActiveDeck() {
+  return decks.find(d => d.id === activeDeckId) || allDeck;
+}
+
+
+function getDeckCards(deck) {
+  if (!deck) return [];
+
+  return deck.cardIds
+    .map(id => cards.find(c => String(c.id) === String(id)))
+    .filter(Boolean);
+}
+
+
+function cardIsInDeck(card, deck) {
+  return deck.cardIds.some(id => String(id) === String(card.id));
+}
+
+
+// --------------------------------------------------
+// 4. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ
+// --------------------------------------------------
+
+function switchScreen(screenId) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+
+  document.getElementById(screenId).classList.add("active");
+}
+
+
+function showDecks() {
+  closeDeckPicker();
+  cancelSelection();
+  renderDecks();
+  switchScreen("decksScreen");
+}
+
+
+function openDeck(deckId) {
+  const deck = decks.find(d => d.id === deckId);
+
+  if (!deck) return;
+
+  activeDeckId = deckId;
+  current = null;
+
+  document.getElementById("status").textContent = "";
+
+  switchScreen("trainerScreen");
+
+  nextCard();
+}
+
+
+function returnToTrainer() {
+  cancelSelection();
+  switchScreen("trainerScreen");
+}
+
+
+// --------------------------------------------------
+// 5. ОТОБРАЖЕНИЕ СПИСКА КОЛОД
+// --------------------------------------------------
+
+function renderDecks() {
+  const list = document.getElementById("deckList");
+  list.innerHTML = "";
+
+  decks.forEach(deck => {
+    const item = document.createElement("div");
+    item.className = "deck-item";
+
+    const openButton = document.createElement("button");
+    openButton.className = "deck-open";
+
+    const name = document.createElement("span");
+    name.className = "deck-name";
+    name.textContent = deck.name;
+
+    const count = document.createElement("span");
+    count.className = "deck-count";
+    count.textContent = getDeckCards(deck).length + " карточек";
+
+    openButton.appendChild(name);
+    openButton.appendChild(count);
+    openButton.onclick = () => openDeck(deck.id);
+
+    item.appendChild(openButton);
+
+    if (deck.id !== "all") {
+      const editButton = document.createElement("button");
+      editButton.className = "deck-edit";
+      editButton.textContent = "✎";
+      editButton.title = "Переименовать колоду";
+      editButton.onclick = () => renameDeck(deck.id);
+
+      item.appendChild(editButton);
+    }
+
+    list.appendChild(item);
+  });
+}
+
+
+function createDeckFromInput() {
+  const input = document.getElementById("newDeckName");
+  const name = input.value.trim();
+
+  if (!name) {
+    alert("Введи название колоды.");
+    return;
+  }
+
+  const deck = {
+    id: "deck_" + Date.now(),
+    name: name,
+    cardIds: []
+  };
+
+  decks.push(deck);
+  save();
+
+  input.value = "";
+  renderDecks();
+}
+
+
+function renameDeck(deckId) {
+  const deck = decks.find(d => d.id === deckId);
+
+  if (!deck || deck.id === "all") return;
+
+  const newName = prompt("Новое название колоды:", deck.name);
+
+  if (newName === null) return;
+
+  if (!newName.trim()) {
+    alert("Название не может быть пустым.");
+    return;
+  }
+
+  deck.name = newName.trim();
+
+  save();
+  renderDecks();
+}
+
+
+// --------------------------------------------------
+// 6. ТРЕНИРОВКА
+// --------------------------------------------------
+
+function nextCard() {
+  const deckCards = getDeckCards(getActiveDeck());
+
+  if (!deckCards.length) {
+    current = null;
+    showEmptyDeck();
+    return;
+  }
+
+  let index = deckCards.findIndex(
+    c => current && String(c.id) === String(current.id)
   );
 
-  index = (index + 1) % cards.length;
-  current = cards[index];
+  index = (index + 1) % deckCards.length;
+
+  current = deckCards[index];
 
   showCard();
 }
 
+
+function showEmptyDeck() {
+  document.getElementById("cardArea").classList.add("hidden");
+  document.getElementById("emptyDeck").classList.remove("hidden");
+
+  document.getElementById("activeDeckName").textContent =
+    getActiveDeck().name;
+
+  document.getElementById("counter").textContent = "0 карточек";
+}
+
+
 function showCard() {
   if (!current) return;
+
+  const deckCards = getDeckCards(getActiveDeck());
+  const index = deckCards.findIndex(
+    c => String(c.id) === String(current.id)
+  );
+
   flipped = false;
+
+  document.getElementById("cardArea").classList.remove("hidden");
+  document.getElementById("emptyDeck").classList.add("hidden");
+
   document.getElementById("front").hidden = false;
   document.getElementById("back").hidden = true;
   document.getElementById("answerButtons").hidden = true;
+
   document.getElementById("word").textContent = current.word;
   document.getElementById("pron").textContent = current.pron || "";
   document.getElementById("meaning").textContent = current.meaning;
   document.getElementById("example").textContent = current.example || "";
+
   document.getElementById("hint").textContent =
     "Нажми на карточку, чтобы увидеть ответ";
+
+  document.getElementById("activeDeckName").textContent =
+    "Колода: " + getActiveDeck().name;
+
   document.getElementById("counter").textContent =
-    "Всего карточек: " + cards.length;
+    "Карточка " + (index + 1) + " из " + deckCards.length;
 }
+
 
 function flipCard() {
   if (!current || flipped) return;
+
   flipped = true;
+
   document.getElementById("front").hidden = true;
   document.getElementById("back").hidden = false;
   document.getElementById("answerButtons").hidden = false;
+
   document.getElementById("hint").textContent =
     "Вспомни слово и оцени себя";
 }
 
+
 function rateCard(remembered) {
   if (!current) return;
+
   if (remembered) {
     current.level = (current.level || 0) + 1;
+
     const days = [1, 3, 7, 14, 30];
-    const interval = days[Math.min(current.level - 1, days.length - 1)];
+    const interval = days[
+      Math.min(current.level - 1, days.length - 1)
+    ];
+
     current.due = Date.now() + interval * 24 * 60 * 60 * 1000;
+
     document.getElementById("status").textContent =
-      "Отлично! Следующее повторение примерно через " + interval + " дн.";
+      "Отлично! Следующее повторение примерно через " +
+      interval + " дн.";
+
   } else {
     current.level = 0;
     current.due = Date.now() + 5 * 60 * 1000;
+
     document.getElementById("status").textContent =
       "Ничего страшного. Вернёмся к этому слову чуть позже.";
   }
+
   save();
   nextCard();
 }
+
+
+// --------------------------------------------------
+// 7. ДОБАВЛЕНИЕ НОВОЙ КАРТОЧКИ
+// --------------------------------------------------
 
 function addCard() {
   const word = document.getElementById("newWord").value.trim();
@@ -185,22 +915,357 @@ function addCard() {
     return;
   }
 
-  cards.push({
-    id: Date.now(),
-    word, pron, meaning, example,
-    level: 0, due: Date.now()
-  });
+  let newId = Date.now();
+
+  while (cards.some(c => String(c.id) === String(newId))) {
+    newId++;
+  }
+
+  const newCard = {
+    id: newId,
+    word,
+    pron,
+    meaning,
+    example,
+    level: 0,
+    due: Date.now()
+  };
+
+  cards.push(newCard);
+
+  // Новая карточка всегда входит в общую колоду.
+  if (!cardIsInDeck(newCard, allDeck)) {
+    allDeck.cardIds.push(newCard.id);
+  }
+
+  // Если открыта тематическая колода,
+  // новая карточка также добавляется в неё.
+  const activeDeck = getActiveDeck();
+
+  if (activeDeck.id !== "all") {
+    activeDeck.cardIds.push(newCard.id);
+  }
+
   save();
 
   document.getElementById("newWord").value = "";
   document.getElementById("newPron").value = "";
   document.getElementById("newMeaning").value = "";
   document.getElementById("newExample").value = "";
+
   document.getElementById("status").textContent = "Слово добавлено!";
-  nextCard();
+
+  current = newCard;
+  showCard();
 }
 
-nextCard();
+
+// --------------------------------------------------
+// 8. УПРАВЛЕНИЕ КАРТОЧКАМИ
+// --------------------------------------------------
+
+function showManagement() {
+  selectedCards.clear();
+  selectionMode = false;
+
+  renderManagement();
+  switchScreen("managementScreen");
+}
+
+
+function renderManagement() {
+  const list = document.getElementById("managementList");
+  const activeDeck = getActiveDeck();
+
+  list.innerHTML = "";
+
+  document.getElementById("managementInfo").textContent =
+    "Карточек в приложении: " + cards.length;
+
+  document.getElementById("removeFromDeckButton").classList.toggle(
+    "hidden",
+    activeDeck.id === "all"
+  );
+
+  cards.forEach(card => {
+    const item = document.createElement("div");
+
+    item.className = "word-item";
+
+    if (selectedCards.has(String(card.id))) {
+      item.classList.add("selected");
+    }
+
+    const main = document.createElement("div");
+    main.className = "word-item-main";
+
+    const korean = document.createElement("div");
+    korean.className = "word-item-korean";
+    korean.textContent = card.word;
+
+    const meaning = document.createElement("div");
+    meaning.className = "word-item-meaning";
+    meaning.textContent = card.meaning;
+
+    main.appendChild(korean);
+    main.appendChild(meaning);
+
+    const mark = document.createElement("div");
+    mark.className = "word-item-mark";
+
+    if (selectedCards.has(String(card.id))) {
+      mark.textContent = "✓";
+    } else if (cardIsInDeck(card, activeDeck)) {
+      mark.textContent = "•";
+    }
+
+    item.appendChild(main);
+    item.appendChild(mark);
+
+    // Долгое нажатие включает режим выбора.
+    item.addEventListener("pointerdown", () => {
+      longPressTriggered = false;
+
+      clearTimeout(longPressTimer);
+
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+
+        if (!selectionMode) {
+          selectionMode = true;
+        }
+
+        toggleSelectedCard(card.id);
+      }, 500);
+    });
+
+    item.addEventListener("pointerup", () => {
+      clearTimeout(longPressTimer);
+    });
+
+    item.addEventListener("pointerleave", () => {
+      clearTimeout(longPressTimer);
+    });
+
+    item.addEventListener("pointercancel", () => {
+      clearTimeout(longPressTimer);
+    });
+
+    item.addEventListener("contextmenu", event => {
+      event.preventDefault();
+    });
+
+    // После включения режима выбора обычные нажатия
+    // отмечают или снимают отметку.
+    item.addEventListener("click", () => {
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        return;
+      }
+
+      if (selectionMode) {
+        toggleSelectedCard(card.id);
+      }
+    });
+
+    list.appendChild(item);
+  });
+
+  updateSelectionBar();
+}
+
+
+function toggleSelectedCard(cardId) {
+  const id = String(cardId);
+
+  if (selectedCards.has(id)) {
+    selectedCards.delete(id);
+  } else {
+    selectedCards.add(id);
+  }
+
+  renderManagement();
+}
+
+
+function updateSelectionBar() {
+  const bar = document.getElementById("selectionBar");
+
+  bar.classList.toggle("visible", selectionMode);
+
+  document.getElementById("selectionCount").textContent =
+    "Выбрано карточек: " + selectedCards.size;
+}
+
+
+function cancelSelection() {
+  selectedCards.clear();
+  selectionMode = false;
+
+  const bar = document.getElementById("selectionBar");
+
+  if (bar) {
+    bar.classList.remove("visible");
+  }
+}
+
+
+// --------------------------------------------------
+// 9. ДОБАВЛЕНИЕ В СУЩЕСТВУЮЩУЮ КОЛОДУ
+// --------------------------------------------------
+
+function openDeckPicker() {
+  if (!selectedCards.size) {
+    alert("Сначала выбери карточки.");
+    return;
+  }
+
+  const list = document.getElementById("deckPickerList");
+  list.innerHTML = "";
+
+  decks
+    .filter(deck => deck.id !== "all")
+    .forEach(deck => {
+      const button = document.createElement("button");
+      button.className = "secondary";
+      button.textContent = deck.name;
+
+      button.onclick = () => {
+        addSelectedToDeck(deck.id);
+      };
+
+      list.appendChild(button);
+    });
+
+  if (!list.children.length) {
+    const message = document.createElement("p");
+    message.className = "small";
+    message.textContent = "Пока нет тематических колод.";
+    list.appendChild(message);
+  }
+
+  document.getElementById("deckPicker").classList.add("visible");
+}
+
+
+function closeDeckPicker() {
+  document.getElementById("deckPicker").classList.remove("visible");
+}
+
+
+function addSelectedToDeck(deckId) {
+  const deck = decks.find(d => d.id === deckId);
+
+  if (!deck || deck.id === "all") return;
+
+  let added = 0;
+
+  selectedCards.forEach(id => {
+    const card = cards.find(c => String(c.id) === id);
+
+    if (card && !cardIsInDeck(card, deck)) {
+      deck.cardIds.push(card.id);
+      added++;
+    }
+  });
+
+  save();
+  closeDeckPicker();
+
+  cancelSelection();
+  renderManagement();
+
+  document.getElementById("managementInfo").textContent =
+    "Добавлено карточек: " + added;
+}
+
+
+// --------------------------------------------------
+// 10. СОЗДАНИЕ КОЛОДЫ ИЗ ВЫБРАННЫХ КАРТОЧЕК
+// --------------------------------------------------
+
+function createDeckFromSelection() {
+  if (!selectedCards.size) {
+    alert("Сначала выбери карточки.");
+    return;
+  }
+
+  const name = prompt("Название новой колоды:");
+
+  if (name === null) return;
+
+  if (!name.trim()) {
+    alert("Название не может быть пустым.");
+    return;
+  }
+
+  const deck = {
+    id: "deck_" + Date.now(),
+    name: name.trim(),
+    cardIds: []
+  };
+
+  selectedCards.forEach(id => {
+    const card = cards.find(c => String(c.id) === id);
+
+    if (card) {
+      deck.cardIds.push(card.id);
+    }
+  });
+
+  decks.push(deck);
+
+  save();
+
+  cancelSelection();
+  renderManagement();
+
+  document.getElementById("managementInfo").textContent =
+    "Колода «" + deck.name + "» создана!";
+}
+
+
+// --------------------------------------------------
+// 11. УДАЛЕНИЕ КАРТОЧЕК ИЗ ТЕМАТИЧЕСКОЙ КОЛОДЫ
+// --------------------------------------------------
+
+function removeSelectedFromCurrentDeck() {
+  const deck = getActiveDeck();
+
+  if (deck.id === "all") return;
+
+  if (!selectedCards.size) {
+    alert("Сначала выбери карточки.");
+    return;
+  }
+
+  const countBefore = deck.cardIds.length;
+
+  deck.cardIds = deck.cardIds.filter(id =>
+    !selectedCards.has(String(id))
+  );
+
+  const removed = countBefore - deck.cardIds.length;
+
+  save();
+
+  cancelSelection();
+  renderManagement();
+
+  document.getElementById("managementInfo").textContent =
+    "Убрано из колоды: " + removed +
+    ". Сами карточки и прогресс сохранены.";
+}
+
+
+// --------------------------------------------------
+// 12. ЗАПУСК
+// --------------------------------------------------
+
+renderDecks();
+switchScreen("decksScreen");
+
 </script>
 </body>
 </html>
+
