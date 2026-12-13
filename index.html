@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#151923">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>K-Recall</title>
@@ -1267,5 +1269,14 @@ switchScreen("decksScreen");
 
 </script>
 </body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("K-Recall: offline ready"))
+      .catch((error) => console.error("Service Worker:", error));
+  });
+}
+</script>
 </html>
 
