@@ -1,0 +1,13 @@
+
+{
+  "name": "K-Recall",
+  "short_name": "K-Recall",
+  "description": "Твоя коллекция слов и языковой тренажёр",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151923",
+  "theme_color": "#151923",
+  "lang": "ru"
+}
