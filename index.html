@@ -858,17 +858,19 @@ function showCard() {
 }
 
 
+
 function flipCard() {
-  if (!current || flipped) return;
+  if (!current) return;
 
-  flipped = true;
+  flipped = !flipped;
 
-  document.getElementById("front").hidden = true;
-  document.getElementById("back").hidden = false;
-  document.getElementById("answerButtons").hidden = false;
+  document.getElementById("front").hidden = flipped;
+  document.getElementById("back").hidden = !flipped;
+  document.getElementById("answerButtons").hidden = !flipped;
 
-  document.getElementById("hint").textContent =
-    "Вспомни слово и оцени себя";
+  document.getElementById("hint").textContent = flipped
+    ? "Вспомни слово и оцени себя"
+    : "Нажми на карточку, чтобы увидеть ответ";
 }
 
 
