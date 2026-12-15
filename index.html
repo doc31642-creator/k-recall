@@ -863,6 +863,7 @@ function flipCard() {
   if (!current) return;
 
   flipped = !flipped;
+  alert("Переворот: " + flipped);
 
   document.getElementById("front").hidden = flipped;
   document.getElementById("back").hidden = !flipped;
